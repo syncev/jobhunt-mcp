@@ -1,6 +1,6 @@
 # Data contract
 
-Draft v0.1. Column names are in Spanish because the sheet is in Spanish; code uses the English field names below.
+Draft v0.2 (matches apps-script/Code.gs). Column names are in Spanish because the sheet is in Spanish; code uses the English field names below.
 
 ## Tabs
 
@@ -60,7 +60,16 @@ App decisions map to:
 | Swipe right (save) | Postular | none |
 | Applied | Enviada | appliedAt = today, coverLetterSent = Sí if a cover letter was sent |
 
-Statuses are never moved backwards by the app or the MCP server, except Descartada to Postular (undo).
+The API only accepts Descartada, Postular and Enviada as targets. Allowed transitions (anything else returns `transition_not_allowed`):
+
+| From | To |
+|---|---|
+| Nueva | Descartada, Postular, Enviada |
+| Postular | Descartada, Enviada |
+| Descartada | Postular (undo) |
+| Lista para enviar | Descartada, Enviada |
+
+Enviada and every later status can't be changed by the API. Setting the same status again returns `changed: false`.
 
 ## Apps Script API (draft)
 
@@ -72,15 +81,18 @@ One endpoint, POST with a JSON body (sent without custom headers so it stays a s
 
 | Action | Params | Result |
 |---|---|---|
-| health | none | `{ ok, now, counts }` |
-| list_offers | status (default Nueva), limit | Offers with: link, title, company, source, location, modality, fit, summary, gaps, cvToUse |
-| get_offer | link | One offer (same fields) |
-| set_status | link, status, appliedAt? | `{ ok }` |
-| add_offers | offers[] | `{ added, skipped }`, skipping links already stored |
-| purge_views | olderThanDays (default 30) | `{ deleted }` |
+| health | none | `{ ok, now, counts: {offers, newOffers, views}, lastWrite }` |
+| list_offers | status (default Nueva), limit (default 20, max 50) | `{ total, offers[] }` sorted by fit descending. Fields: status, publishedAt, title, company, source, link, location, modality, fit, summary, gaps, cvToUse |
+| get_offer | link | `{ offer }` (same fields) |
+| set_status | link, status, appliedAt? (dd/mm/yyyy), coverLetterSent? (Sí or No) | `{ ok, changed }` |
+| add_offers | offers[] (max 40) | `{ added, skipped: [{link, reason}] }`. Validates link (https, allowed domains), title, company, source, profile, fit, publishedAt. Dedupes against Seguimiento and Vistas; writes a Seguimiento row (Nueva) and a Vistas row ('Cargada') |
+| add_views | views[] (max 200): link, title, company, source, reason | `{ added, skipped }`. Logs discarded offers in Vistas |
+| purge_views | olderThanDays (default 30, min 7) | `{ deleted, filledDates }` |
+
+Cells are written as plain text, so nothing sent through the API can become a formula.
 
 Never returned by the API: desiredSalary, contact, notes, lastUpdate. A wrong or missing key returns `{ "ok": false }` identically for every action.
 
 ## MCP tools (draft)
 
-`add_offers`, `list_new_offers`, `get_offer`, `set_status`, `purge_views`, `health`. Same parameters as the API actions; the server validates and sanitizes before calling the API.
+`add_offers`, `list_new_offers`, `get_offer`, `set_status`, `add_views`, `purge_views`, `health`. Same parameters as the API actions; the server validates and sanitizes before calling the API.
