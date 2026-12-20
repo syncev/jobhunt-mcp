@@ -269,6 +269,7 @@ var ACTIONS = {
       if (deleted === 0 && filled === 0) return { ok: true, deleted: 0 };
       if (keep.length) {
         v.sheet.getRange(2, v.col.evaluatedAt + 1, keep.length, 1).setNumberFormat(DATE_FMT);
+        keep = keep.map(function (r) { return r.map(safeText_); });
         v.sheet.getRange(2, 1, keep.length, v.lastCol).setValues(keep);
       }
       var tail = v.lastRow - (keep.length + 1);
@@ -382,7 +383,13 @@ function cleanOffer_(o) {
 function clean_(v, max) {
   if (v === undefined || v === null) return '';
   var s = String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
-  return s.length > max ? s.slice(0, max) : s;
+  return safeText_(s.length > max ? s.slice(0, max) : s);
+}
+
+/** setValues() evaluates strings that start with = + - @ as formulas even in plain-text cells.
+ *  A leading apostrophe forces literal text; Sheets hides it and getValues() returns the text without it. */
+function safeText_(v) {
+  return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v;
 }
 
 function normLink_(s) {

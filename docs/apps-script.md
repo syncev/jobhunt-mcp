@@ -33,8 +33,8 @@ call() { curl -sL -H "Content-Type: text/plain" -d "$1" "$URL"; echo; }
 | 8 | Same with status `Descartada` | transition_not_allowed |
 | 9 | `call "{\"key\":\"$KEY\",\"action\":\"add_views\",\"views\":[{\"link\":\"https://remoteok.com/remote-jobs/smoke-2\",\"title\":\"Smoke\",\"company\":\"Smoke Co\",\"source\":\"RemoteOK\",\"reason\":\"Test\"}]}"` | added 1 |
 | 10 | `call "{\"key\":\"$KEY\",\"action\":\"purge_views\",\"olderThanDays\":7}"` | deleted 0 (all rows are recent) |
-| 11 | Send 5 requests with a wrong key, then one with the right key | all `{"ok":false}`; the right key is also refused until the lock expires (15 minutes, only on the test copy) |
-| 12 | Wrong key vs. missing action | identical `{"ok":false}` response |
+| 11 | Send 5 requests with a wrong key in a row, then one with the right key. A request with the right key resets the counter | all `{"ok":false}`; the right key is also refused until the lock expires (15 minutes, only on the test copy) |
+| 12 | Wrong key with a valid action vs. wrong key with no action | identical `{"ok":false}` response. With the right key, a missing action returns `unknown_action` (expected: the caller is already authenticated) |
 
 After testing, delete the smoke rows by hand in the TEST copy only.
 
