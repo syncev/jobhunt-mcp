@@ -1,0 +1,25 @@
+# secrets and local config
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+secrets/
+
+# dependencies and build output
+node_modules/
+dist/
+.wrangler/
+.clasp.json
+.clasprc.json
+
+# OS and editor
+.DS_Store
+.vscode/
+.idea/
+
+# local data exports (never commit real data)
+data/
+*.csv
+*.xlsx
