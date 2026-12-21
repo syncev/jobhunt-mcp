@@ -19,6 +19,11 @@ Exit criterion (from docs/roadmap.md): tools pass tests in CI; the deployed Work
 
 If any of these no longer holds, stop and tell the owner before changing the design.
 
+## Decision log
+
+- 2026-12-21: re-checked the facts above. Changes found: static header credentials are now available for custom connectors on individual plans (claude.ai shows the "API key" sign-in method, sent as `Authorization: Bearer`); Cloudflare's guide now uses `@modelcontextprotocol/server` (SDK v2) and recommends a split authorization server / resource server for OAuth; workers-oauth-provider refresh tokens last 30 days from sign-in unless `refreshTokenIdleTTL` is set. Each step of the Apps Script redirect counts as a subrequest (2 per call).
+- 2026-12-21: the owner chose a static bearer token instead of OAuth. A spike Worker with a token was called successfully from a claude.ai chat. The owner chose not to wait for the scheduled-task check before continuing. Step 4b below is replaced by: set `MCP_TOKEN`, deploy, add the connector with sign-in method "API key". OAuth steps 4b.1 to 4b.3 are dropped.
+
 ## Work in two steps
 
 ### 4a. Tools, tests, CI (no deploy with real secrets)

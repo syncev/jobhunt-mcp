@@ -28,5 +28,5 @@ Dedupe, sanitization, retention and validation live in tested code instead of pr
 
 ## Open points
 
-- How the MCP server authenticates when used by a scheduled task (to be tested).
-- Worker to Apps Script calls (redirect handling) to be verified with the real MCP server.
+- MCP authentication: static bearer token chosen over OAuth (see docs/security.md, item 8). Not yet observed from a scheduled task.
+- Worker to Apps Script redirect handling is covered by tests; still to be checked once against the TEST deployment.
