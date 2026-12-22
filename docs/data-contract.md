@@ -100,7 +100,7 @@ Never returned by the API: desiredSalary, contact, notes, lastUpdate. A wrong or
 `health`, `list_new_offers` (maps to `list_offers`), `get_offer`, `set_status`, `add_offers`, `add_views`, `purge_views`. Same parameters as the API actions. Code: `worker/src/tools.ts`.
 
 - The Worker validates every input before calling the API (types, lengths, batch sizes, https links on allowed domains, status values, `dd/mm/yyyy` dates). The API validates again.
-- An invalid call returns `{ ok: false, error: "invalid_input", field }` and does not reach the API.
+- An invalid call is rejected by the MCP SDK with an error result naming the field (for example `Input validation error: ... link: invalid_link`) and does not reach the API.
 - In `add_offers` and `add_views`, invalid items are reported in `skipped` (reasons such as `invalid_link`, `invalid_source`, `missing_title_or_company`, `too_long_<field>`) and the valid ones are still sent. The Worker's skipped items come first, then the API's.
 - The Worker does not neutralize formula-like text; the API does.
 - API errors: a short error code from the API is passed through; `{ ok: false }` with no code becomes "API refused the request"; `api_unreachable` (network error or timeout, after one retry); `api_bad_response` (not JSON, HTTP error, or a redirect to an unexpected host).
