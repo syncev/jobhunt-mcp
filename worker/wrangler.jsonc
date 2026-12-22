@@ -1,0 +1,10 @@
+{
+  // Secrets (never in this file): MCP_TOKEN, API_URL, API_KEY.
+  // Local development reads them from .dev.vars (git-ignored).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jobhunt-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true }
+}

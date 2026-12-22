@@ -234,12 +234,13 @@ var ACTIONS = {
       t.rows.forEach(function (r) { var k = normLink_(r[t.col.link]); if (k) seen[k] = true; });
       v.rows.forEach(function (r) { var k = normLink_(r[v.col.link]); if (k) seen[k] = true; });
       var today = parseDate_(today_());
-      var rows = [], skipped = 0;
+      var rows = [], skipped = [];
       req.views.forEach(function (o) {
         o = o || {};
         var link = clean_(o.link, 500);
         var k = normLink_(link);
-        if (!allowedLink_(link) || !k || seen[k]) { skipped++; return; }
+        if (!allowedLink_(link) || !k) { skipped.push({ link: link.slice(0, 200), reason: 'invalid_link' }); return; }
+        if (seen[k]) { skipped.push({ link: link, reason: 'duplicate' }); return; }
         seen[k] = true;
         var r = blankRow_(v.lastCol);
         r[v.col.link] = link; r[v.col.title] = clean_(o.title, 300); r[v.col.company] = clean_(o.company, 300);
@@ -266,7 +267,7 @@ var ACTIONS = {
         if (ageDays_(d) > days) { deleted++; return; }
         keep.push(r);
       });
-      if (deleted === 0 && filled === 0) return { ok: true, deleted: 0 };
+      if (deleted === 0 && filled === 0) return { ok: true, deleted: 0, filledDates: 0 };
       if (keep.length) {
         v.sheet.getRange(2, v.col.evaluatedAt + 1, keep.length, 1).setNumberFormat(DATE_FMT);
         keep = keep.map(function (r) { return r.map(safeText_); });
